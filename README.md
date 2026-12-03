@@ -76,6 +76,6 @@ chess_desktop/
 ## 모델에 대해
 
 - 구조: 포지션별 Transformer 인코더(8층, d=256) + 대국 흐름 GRU(2층) + 승무패 head와 다음 수 head, 약 8.74M 파라미터
-- 학습 데이터: Lichess Open Database (CC0) 의 blitz~rapid 대국, 2024-01과 2025-01~04 월별 덤프에서 달마다 20만 판씩 이어서 학습
+- 학습 데이터: Lichess Open Database (CC0) 의 blitz~rapid 대국, 2024-01과 2025-01 to 04 월별 덤프에서 달마다 20만 판씩 이어서 학습
 - 검증셋 다음 수 Top-1 약 34%, 승무패 logloss 약 0.74
 - 체크포인트에는 학습 데이터에 자주 나온 Lichess 사용자 48명의 이름과 임베딩이 들어 있습니다 (공개 데이터의 공개 아이디)
