@@ -3,6 +3,13 @@
 [Releases](https://github.com/yhs48427-hash/chess-desktop/releases/latest)에서 **chess_desktop.zip**을 받아 압축을 푼 뒤 **`run.bat`을 더블클릭**하면 창이 하나 뜹니다. Windows 기준입니다. 서버나 브라우저 없이 앱이 모델을 직접 부릅니다.
 창이 뜨면 새 판이 준비되어 있어서 바로 말을 움직일 수 있고, PGN을 붙여 넣어 대국 전체를 분석할 수도 있습니다.
 
+Release에는 파일이 두 개 있습니다. 둘 다 같은 모델(`round04_2025-04.pt`)이 들어 있습니다.
+
+| 파일 | 이런 경우에 받으세요 |
+|---|---|
+| **chess_desktop.zip** | 모델을 앱으로 써 보고 싶을 때 (이 문서의 아래 내용) |
+| **chess_TRAIN.zip** | 이 모델을 새 데이터로 이어서 학습시키고 싶을 때 ([직접 학습하기](#직접-학습하기-chess_trainzip)) |
+
 ## 처음 실행할 때 일어나는 일
 
 1. **실행 환경**: PyTorch가 이미 깔린 Python을 찾습니다. 예전 `chess_app` 폴더의 `.venv`가 있으면 그걸 다시 쓰고,
@@ -52,7 +59,7 @@ chess_desktop/
 ├─ start.py           환경 준비, 모델 파일 찾기, 앱 실행
 ├─ app.py             앱 화면 (PySide6)
 ├─ analysis.py        계산부 (PGN·수순 → 포지션별 승률과 다음 수 확률)
-├─ chesswdl/          학습 코드에서 추론에 필요한 파일만 옮긴 사본
+├─ chesswdl/          학습 코드에서 추론에 필요한 파일만 옮긴 사본 (학습 코드 전체는 Release 의 chess_TRAIN.zip)
 ├─ ckpt/              LATEST.json + round04_2025-04.pt (모델 파일은 Release 의 zip 에 포함)
 ├─ results/calib.json 엔진 보정 파일
 └─ fonts/             Hahmlet, Gothic A1 (SIL Open Font License, 라이선스 파일 포함)
@@ -72,6 +79,21 @@ chess_desktop/
 - 승률이 달라진 몫은 대부분 두 사람의 레이팅 차이에서 옵니다. 레이팅에 따라 수 선택이 달라지는지는 후보 표의 고를 확률 차이로 보세요.
 - PGN의 플레이어 이름이 학습 vocab에 있으면 그 사람의 임베딩이 들어갑니다 (`predict.py`와 같은 방식).
 - 직접 둔 수순은 시계 정보 없이 계산합니다. FEN 태그로 시작하는 대국과 변형 체스는 분석하지 않습니다.
+
+## 직접 학습하기 (chess_TRAIN.zip)
+
+[Releases](https://github.com/yhs48427-hash/chess-desktop/releases/latest)의 **chess_TRAIN.zip**에는 학습 코드 전체(`train.py`, `chesswdl/`, `preprocess.py` 등), Colab 노트북 `colab_chess.ipynb`, 그리고 앱과 같은 모델 가중치 `ckpt/round04_2025-04.pt`가 들어 있습니다.
+처음부터 학습하지 않고 이 가중치에서 이어서 학습할 수 있습니다. 전처리된 데이터는 들어 있지 않아서 노트북이 Lichess에서 새로 받아 만듭니다.
+
+1. 압축을 풀어 나온 `chess` 폴더를 Google Drive의 **`내 드라이브/chess`** 에 올립니다. 노트북은 이 위치를 가정합니다.
+2. `colab_chess.ipynb`를 Colab에서 열고 런타임 유형을 **GPU**로 바꿉니다.
+3. 0 → 1 → 2 → 3 → 4 → 6 → 7 → 10-1 ~ 10-5 → 14 순서로 실행합니다.
+   - **9. 사전학습 셀은 실행하지 마세요.** 처음부터 다시 학습합니다(몇 시간). 10단계가 `ckpt/LATEST.json`이 가리키는 round04 모델에서 이어서 학습합니다.
+   - **10-1의 `CONT_MONTH`를 아직 안 쓴 달로 바꾸세요** (예: `"2025-05"`). 이미 쓴 달(2024-01, 2025-01 ~ 04)이나 검증·테스트 달(2024-02, 2024-03)이면 10-2에서 멈춥니다.
+   - 끊기면 10-4를 다시 실행하면 이어서 학습합니다.
+
+자세한 순서와 주의점은 zip 안의 `HOW_TO_RUN.md`, 모델 구조와 학습 방식은 zip 안의 `README.md`에 있습니다.
+새로 학습한 모델(`ckpt/roundNN_<달>.pt`)은 이 앱 폴더의 `ckpt/`에 넣고 `run.bat --ckpt ckpt/<파일 이름>`으로 써 볼 수 있습니다.
 
 ## 모델에 대해
 
